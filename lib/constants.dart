@@ -16,3 +16,15 @@ const TextStyle cinemaHeaderStyle = TextStyle(
   fontSize: 18,
   fontWeight: FontWeight.bold,
 );
+
+extension CinemaColors on BuildContext {
+  bool get _isDark => Theme.of(this).brightness == Brightness.dark;
+  Color get cinemaCard =>
+      _isDark ? cinemaSurface : Theme.of(this).colorScheme.surfaceContainer;
+  Color get cinemaText =>
+      _isDark ? cinemaFontWhite : Theme.of(this).colorScheme.onSurface;
+  Color get cinemaMutedText =>
+      _isDark ? cinemaFontMuted : Theme.of(this).colorScheme.onSurfaceVariant;
+  Color get cinemaAccent =>
+      _isDark ? cinemaBrandLight : Theme.of(this).colorScheme.primary;
+}
