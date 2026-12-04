@@ -120,6 +120,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(database.bookings.single.summary, '2 x Weapons (2025)');
     expect(database.bookings.single.total, 13);
+    expect(database.bookings.single.items.single.quantity, 2);
+    expect(
+        find.text('2 x Weapons (2025) at £6.50 each = £13.00'), findsOneWidget);
     expect(find.text('Booking #1001'), findsOneWidget);
   });
 
