@@ -49,7 +49,8 @@ void main() {
 
       expect(movie, isNull);
     });
-    test('loadMoviesFromAsset reads all movies from the bundled JSON', () async {
+    test('loadMoviesFromAsset reads all movies from the bundled JSON',
+        () async {
       final MovieRepository repository = MovieRepository();
       final List<Movie> movies = await repository.loadMoviesFromAsset();
 
@@ -66,7 +67,8 @@ void main() {
       expect(repository.getMovieById('digger-2026')?.title, 'Digger (2026)');
     });
 
-    test('missing JSON asset reports an error without changing the cache', () async {
+    test('missing JSON asset reports an error without changing the cache',
+        () async {
       final MovieRepository repository = MovieRepository();
 
       await expectLater(

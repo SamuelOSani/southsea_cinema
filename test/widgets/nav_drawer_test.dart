@@ -46,4 +46,16 @@ void main() {
 
     expect(find.text('Weapons (2025)'), findsOneWidget);
   });
+
+  testWidgets('Close dismisses the drawer and leaves the home page open',
+      (tester) async {
+    await tester.pumpWidget(SouthseaCinemaApp(database: TestCinemaDatabase()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.text('Weapons (2025)'), findsOneWidget);
+  });
 }
