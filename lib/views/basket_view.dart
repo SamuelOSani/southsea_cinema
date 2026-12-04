@@ -84,24 +84,27 @@ class _BasketViewState extends State<BasketView> {
             if (items.isEmpty) const Text('Your basket is empty.'),
             for (final item in items)
               Card(
-                color: cinemaSurface,
+                color: context.cinemaCard,
                 child: ListTile(
                   title: Text(
                     item.movie.title,
-                    style: const TextStyle(
-                      color: cinemaFontWhite,
+                    style: TextStyle(
+                      color: context.cinemaText,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   subtitle: Text(
                     '${item.quantity} ticket(s) at ${item.movie.formattedPrice} each\n'
                     '£${item.lineTotal.toStringAsFixed(2)}',
-                    style: const TextStyle(color: cinemaFontMuted),
+                    style: TextStyle(color: context.cinemaMutedText),
                   ),
                   trailing: IconButton(
                     key: ValueKey('remove-${item.movie.id}'),
                     tooltip: 'Remove ${item.movie.title}',
-                    icon: const Icon(Icons.delete_outline, color: cinemaBrand),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: context.cinemaAccent,
+                    ),
                     onPressed: _saving
                         ? null
                         : () => setState(

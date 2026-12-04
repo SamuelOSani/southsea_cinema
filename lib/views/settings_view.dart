@@ -11,7 +11,9 @@ const String prefPhone = 'cinema_profile_phone';
 const String prefNewsletter = 'cinema_profile_newsletter';
 
 class SettingsView extends StatefulWidget {
-  const SettingsView({super.key});
+  const SettingsView({super.key, this.onLightModeChanged});
+
+  final Future<void> Function(bool)? onLightModeChanged;
 
   @override
   State<SettingsView> createState() => _SettingsViewState();
@@ -24,6 +26,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   bool _receiveNewsletter = false;
   String _confirmationMessage = '';
+  bool _savingTheme = false;
 
   @override
   void initState() {
@@ -113,6 +116,22 @@ class _SettingsViewState extends State<SettingsView> {
     });
   }
 
+  Future<void> _changeTheme(bool light) async {
+    setState(() => _savingTheme = true);
+    try {
+      await widget.onLightModeChanged!(light);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Could not save appearance. Please try again.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingTheme = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -178,6 +197,14 @@ class _SettingsViewState extends State<SettingsView> {
               ],
             ),
             const SizedBox(height: 20),
+            if (widget.onLightModeChanged != null)
+              SwitchListTile(
+                key: const ValueKey('light-mode'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Light mode'),
+                value: Theme.of(context).brightness == Brightness.light,
+                onChanged: _savingTheme ? null : _changeTheme,
+              ),
             SizedBox(
               width: double.infinity,
               child: PrimaryButton(

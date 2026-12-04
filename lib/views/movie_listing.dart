@@ -34,8 +34,8 @@ class _MovieListingState extends State<MovieListing> {
             children: [
               Text(
                 '${widget.movie.title} (${widget.movie.ageRating})',
-                style: const TextStyle(
-                  color: cinemaFontWhite,
+                style: TextStyle(
+                  color: context.cinemaText,
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                 ),
@@ -46,16 +46,16 @@ class _MovieListingState extends State<MovieListing> {
               const SizedBox(height: 24),
               Text(
                 widget.movie.description,
-                style: const TextStyle(
-                  color: cinemaFontWhite,
+                style: TextStyle(
+                  color: context.cinemaText,
                   fontSize: 16,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 widget.movie.showtime,
-                style: const TextStyle(
-                  color: cinemaFontMuted,
+                style: TextStyle(
+                  color: context.cinemaMutedText,
                   fontSize: 15,
                 ),
               ),
@@ -66,8 +66,8 @@ class _MovieListingState extends State<MovieListing> {
             children: [
               Text(
                 'Ticket(s) (${widget.movie.formattedPrice} each)',
-                style: const TextStyle(
-                  color: cinemaFontWhite,
+                style: TextStyle(
+                  color: context.cinemaText,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -106,7 +106,7 @@ class _MovieListingState extends State<MovieListing> {
               Text(
                 bookingMessage,
                 style: TextStyle(
-                  color: cinemaBrandLight,
+                  color: context.cinemaAccent,
                   fontSize: 12,
                 ),
               ),

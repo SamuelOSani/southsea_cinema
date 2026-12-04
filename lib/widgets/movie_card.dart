@@ -15,7 +15,7 @@ class MovieCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: cinemaSurface,
+      color: context.cinemaCard,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -34,8 +34,8 @@ class MovieCard extends StatelessWidget {
                 children: [
                   Text(
                     movie.title,
-                    style: const TextStyle(
-                      color: cinemaFontWhite,
+                    style: TextStyle(
+                      color: context.cinemaText,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -44,29 +44,29 @@ class MovieCard extends StatelessWidget {
                   Text(movie.description,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: cinemaFontMuted,
+                      style: TextStyle(
+                        color: context.cinemaMutedText,
                       )),
                   const SizedBox(height: 8),
                   Text(
                     'Age rating: ${movie.ageRating}',
-                    style: const TextStyle(
-                      color: cinemaFontMuted,
+                    style: TextStyle(
+                      color: context.cinemaMutedText,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     movie.showtime,
-                    style: const TextStyle(
-                      color: cinemaFontMuted,
+                    style: TextStyle(
+                      color: context.cinemaMutedText,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     movie.formattedPrice,
-                    style: const TextStyle(
-                      color: cinemaBrand,
+                    style: TextStyle(
+                      color: context.cinemaAccent,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
