@@ -1,136 +1,188 @@
 import 'package:flutter/material.dart';
-import 'package:southsea_cinema/widgets/nav_drawer.dart';
-import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
+import 'package:southsea_cinema/models/booking.dart';
+import 'package:southsea_cinema/repositories/basket_repository.dart';
+import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
 
 class BasketView extends StatefulWidget {
-  const BasketView({super.key});
+  const BasketView({super.key, this.database});
+
+  final CinemaDatabase? database;
 
   @override
   State<BasketView> createState() => _BasketViewState();
 }
 
 class _BasketViewState extends State<BasketView> {
+  final _basket = BasketRepository.instance;
+  CinemaDatabase get _database => widget.database ?? CinemaDatabase.instance;
+  late Future<List<Booking>> _history;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _history = _database.getAllBookings();
+  }
+
+  Future<void> _checkout() async {
+    if (_saving || _basket.items.isEmpty) return;
+    final items = _basket.items;
+    final total = _basket.total;
+    final now = DateTime.now();
+    final date = MaterialLocalizations.of(context).formatShortDate(now);
+    final time = TimeOfDay.fromDateTime(now).format(context);
+    setState(() => _saving = true);
+
+    try {
+      final booking = await _database.saveBooking(
+        summary: items
+            .map((item) => '${item.quantity} x ${item.movie.title}')
+            .join(', '),
+        total: total,
+        date: '$date $time',
+      );
+      _basket.clear();
+      if (!mounted) return;
+      setState(() {
+        _history = _database.getAllBookings();
+      });
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.removeCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Booking #${booking.bookingNumber} confirmed: £${total.toStringAsFixed(2)}',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save booking. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final basket = BasketRepository.instance;
-    final items = basket.items;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Basket'),
-      ),
-      drawer: const NavDrawer(),
-      body: items.isEmpty
-          ? const Center(
-              child: Text('Your basket is empty.'),
-            )
-          : Column(
-              children: [
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-
-                      return Card(
-                        color: cinemaSurface,
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: ListTile(
-                          title: Text(
-                            item.movie.title,
-                            style: const TextStyle(
-                              color: cinemaFontWhite,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          subtitle: Text(
-                            '${item.quantity} ticket(s) at ${item.movie.formattedPrice} each',
-                            style: const TextStyle(
-                              color: cinemaFontMuted,
-                            ),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '£${item.lineTotal.toStringAsFixed(2)}',
-                                style: const TextStyle(
-                                  color: cinemaBrandLight,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              IconButton(
-                                tooltip: 'Remove ${item.movie.title}',
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  color: cinemaBrand,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    basket.removeMovie(item.movie.id);
-                                  });
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'Total: £${basket.total.toStringAsFixed(2)}',
+    final items = _basket.items;
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('My Basket')),
+        drawer: _saving ? null : const NavDrawer(),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (items.isEmpty) const Text('Your basket is empty.'),
+            for (final item in items)
+              Card(
+                color: cinemaSurface,
+                child: ListTile(
+                  title: Text(
+                    item.movie.title,
                     style: const TextStyle(
-                      fontSize: 22,
+                      color: cinemaFontWhite,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 12,
-                    runSpacing: 8,
-                    children: [
-                      PrimaryButton(
-                        label: 'Checkout',
-                        onPressed: () {
-                          final total = basket.total;
-
-                          setState(() {
-                            basket.clear();
-                          });
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Demo checkout complete: £${total.toStringAsFixed(2)}',
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      PrimaryButton(
-                        label: 'Clear Basket',
-                        onPressed: () {
-                          setState(() {
-                            basket.clear();
-                          });
-                        },
-                      ),
-                    ],
+                  subtitle: Text(
+                    '${item.quantity} ticket(s) at ${item.movie.formattedPrice} each\n'
+                    '£${item.lineTotal.toStringAsFixed(2)}',
+                    style: const TextStyle(color: cinemaFontMuted),
+                  ),
+                  trailing: IconButton(
+                    key: ValueKey('remove-${item.movie.id}'),
+                    tooltip: 'Remove ${item.movie.title}',
+                    icon: const Icon(Icons.delete_outline, color: cinemaBrand),
+                    onPressed: _saving
+                        ? null
+                        : () => setState(
+                            () => _basket.removeMovie(item.movie.id),
+                          ),
                   ),
                 ),
-              ],
+              ),
+            if (items.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'Total: £${_basket.total.toStringAsFixed(2)}',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  PrimaryButton(
+                    label: _saving ? 'Saving…' : 'Checkout',
+                    onPressed: _saving ? null : _checkout,
+                  ),
+                  PrimaryButton(
+                    label: 'Clear Basket',
+                    onPressed: _saving ? null : () => setState(_basket.clear),
+                  ),
+                ],
+              ),
+            ],
+            const Divider(height: 32),
+            Text(
+              'Past bookings',
+              style: Theme.of(context).textTheme.titleLarge,
             ),
+            FutureBuilder<List<Booking>>(
+              future: _history,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Could not load bookings.'),
+                      TextButton(
+                        onPressed: () {
+                          final history = _database.getAllBookings();
+                          setState(() {
+                            _history = history;
+                          });
+                        },
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  );
+                }
+                final bookings = snapshot.requireData;
+                if (bookings.isEmpty) return const Text('No bookings yet.');
+                return Column(
+                  children: [
+                    for (final booking in bookings)
+                      ListTile(
+                        title: Text('Booking #${booking.bookingNumber}'),
+                        subtitle: Text(
+                          '${booking.summary}\n${booking.date}\n'
+                          'Total: £${booking.total.toStringAsFixed(2)}',
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

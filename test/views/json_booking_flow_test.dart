@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 
+import '../support/test_cinema_database.dart';
+
 void main() {
+  late TestCinemaDatabase database;
+  setUp(() => database = TestCinemaDatabase());
   final BasketRepository basket = BasketRepository.instance;
 
   setUp(() {
@@ -18,7 +22,7 @@ void main() {
 
   testWidgets('JSON movie booking, remove and demo checkout work together',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpWidget(SouthseaCinemaApp(database: database));
     await tester.pumpAndSettle();
 
     // The home page's film cards now come from movies.json.
@@ -63,6 +67,6 @@ void main() {
     expect(basket.items, isEmpty);
     expect(basket.total, 0.0);
     expect(find.text('Your basket is empty.'), findsOneWidget);
-    expect(find.text('Demo checkout complete: £6.50'), findsOneWidget);
+    expect(find.text('Booking #1001 confirmed: £6.50'), findsOneWidget);
   });
 }
