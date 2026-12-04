@@ -66,7 +66,7 @@ class CinemaDatabase {
   }
 
   Future<void> _createItems(Database db) => db.execute('''
-    CREATE TABLE booking_items (
+      CREATE TABLE IF NOT EXISTS booking_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
       film_title TEXT NOT NULL,
