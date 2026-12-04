@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/booking.dart';
+import 'package:southsea_cinema/models/booking_item.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
@@ -42,6 +43,13 @@ class _BasketViewState extends State<BasketView> {
             .map((item) => '${item.quantity} x ${item.movie.title}')
             .join(', '),
         total: total,
+        items: items
+            .map((item) => BookingItem(
+                  filmTitle: item.movie.title,
+                  quantity: item.quantity,
+                  unitPrice: item.movie.ticketPrice,
+                ))
+            .toList(),
         date: '$date $time',
       );
       _basket.clear();
@@ -51,19 +59,15 @@ class _BasketViewState extends State<BasketView> {
       });
       final messenger = ScaffoldMessenger.of(context);
       messenger.removeCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Booking #${booking.bookingNumber} confirmed: £${total.toStringAsFixed(2)}',
-          ),
-        ),
-      );
+      messenger.showSnackBar(SnackBar(
+        content: Text(
+            'Booking #${booking.bookingNumber} confirmed: £${total.toStringAsFixed(2)}'),
+      ));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Could not save booking. Please try again.'),
-        ),
+            content: Text('Could not save booking. Please try again.')),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -86,13 +90,10 @@ class _BasketViewState extends State<BasketView> {
               Card(
                 color: context.cinemaCard,
                 child: ListTile(
-                  title: Text(
-                    item.movie.title,
-                    style: TextStyle(
-                      color: context.cinemaText,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  title: Text(item.movie.title,
+                      style: TextStyle(
+                          color: context.cinemaText,
+                          fontWeight: FontWeight.bold)),
                   subtitle: Text(
                     '${item.quantity} ticket(s) at ${item.movie.formattedPrice} each\n'
                     '£${item.lineTotal.toStringAsFixed(2)}',
@@ -101,49 +102,39 @@ class _BasketViewState extends State<BasketView> {
                   trailing: IconButton(
                     key: ValueKey('remove-${item.movie.id}'),
                     tooltip: 'Remove ${item.movie.title}',
-                    icon: Icon(
-                      Icons.delete_outline,
-                      color: context.cinemaAccent,
-                    ),
+                    icon:
+                        Icon(Icons.delete_outline, color: context.cinemaAccent),
                     onPressed: _saving
                         ? null
-                        : () => setState(
-                            () => _basket.removeMovie(item.movie.id),
-                          ),
+                        : () =>
+                            setState(() => _basket.removeMovie(item.movie.id)),
                   ),
                 ),
               ),
             if (items.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  'Total: £${_basket.total.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                child: Text('Total: £${_basket.total.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                        fontSize: 22, fontWeight: FontWeight.bold)),
               ),
               Wrap(
                 spacing: 12,
                 runSpacing: 8,
                 children: [
                   PrimaryButton(
-                    label: _saving ? 'Saving…' : 'Checkout',
-                    onPressed: _saving ? null : _checkout,
-                  ),
+                      label: _saving ? 'Saving…' : 'Checkout',
+                      onPressed: _saving ? null : _checkout),
                   PrimaryButton(
-                    label: 'Clear Basket',
-                    onPressed: _saving ? null : () => setState(_basket.clear),
-                  ),
+                      label: 'Clear Basket',
+                      onPressed:
+                          _saving ? null : () => setState(_basket.clear)),
                 ],
               ),
             ],
             const Divider(height: 32),
-            Text(
-              'Past bookings',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Past bookings',
+                style: Theme.of(context).textTheme.titleLarge),
             FutureBuilder<List<Booking>>(
               future: _history,
               builder: (context, snapshot) {
@@ -174,9 +165,17 @@ class _BasketViewState extends State<BasketView> {
                     for (final booking in bookings)
                       ListTile(
                         title: Text('Booking #${booking.bookingNumber}'),
-                        subtitle: Text(
-                          '${booking.summary}\n${booking.date}\n'
-                          'Total: £${booking.total.toStringAsFixed(2)}',
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (booking.items.isEmpty) Text(booking.summary),
+                            for (final item in booking.items)
+                              Text('${item.quantity} x ${item.filmTitle} '
+                                  'at £${item.unitPrice.toStringAsFixed(2)} each '
+                                  '= £${item.lineTotal.toStringAsFixed(2)}'),
+                            Text(booking.date),
+                            Text('Total: £${booking.total.toStringAsFixed(2)}'),
+                          ],
                         ),
                       ),
                   ],
