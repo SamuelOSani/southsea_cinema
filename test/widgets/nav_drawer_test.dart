@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/main.dart';
 
+import '../support/test_cinema_database.dart';
+
 void main() {
   setUp(() {
     rootBundle.clear();
@@ -13,7 +15,7 @@ void main() {
   });
 
   testWidgets('Drawer navigates between cinema pages', (tester) async {
-    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpWidget(SouthseaCinemaApp(database: TestCinemaDatabase()));
     await tester.pumpAndSettle();
 
     // Navigate from Home to My Basket.
